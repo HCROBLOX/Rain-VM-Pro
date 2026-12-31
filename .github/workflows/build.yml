@@ -25,3 +25,51 @@ jobs:
           name: RainVM-Setup
           path: RainVM-Setup.exe
           if-no-files-found: error
+      - name: Install and take screenshots
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Start-Process .\RainVM-Setup.exe -ArgumentList '/S' -Wait
+          $app = "$env:LOCALAPPDATA\Programs\RainVM\RainVM.ps1"
+          if (-not (Test-Path $app)) { throw 'Install failed' }
+          $env:SHOT_DIR = "$PWD\screenshots"
+          New-Item -ItemType Directory -Force $env:SHOT_DIR | Out-Null
+          $hook = @'
+          $w.Add_ContentRendered({
+            try {
+              function Chup($ten) {
+                Bom; $w.UpdateLayout()
+                $r = [Windows.Media.VisualTreeHelper]::GetChild($w, 0)
+                $b = New-Object Windows.Media.Imaging.RenderTargetBitmap ([int]$r.ActualWidth), ([int]$r.ActualHeight), 96, 96, ([Windows.Media.PixelFormats]::Pbgra32)
+                $b.Render($r)
+                $e = New-Object Windows.Media.Imaging.PngBitmapEncoder
+                $e.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($b))
+                $f = [IO.File]::Create((Join-Path $env:SHOT_DIR "$env:SHOT_LANG-$ten.png"))
+                $e.Save($f); $f.Close()
+              }
+              Chup 'dark'
+              $c_nen.RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent)))
+              Chup 'light'
+            } catch { [Console]::Error.WriteLine($_) } finally { $w.Close() }
+          })
+          [void]$w.ShowDialog()
+          '@
+          $code = Get-Content $app -Raw -Encoding UTF8
+          if (-not $code.Contains('[void]$w.ShowDialog()')) { throw 'ShowDialog not found' }
+          $code = $code -replace '(?m)^\$vi = .*$', '$$vi = $$env:SHOT_LANG -ne ''en'''
+          $code = $code.Replace('[void]$w.ShowDialog()', $hook)
+          $test = "$env:RUNNER_TEMP\shot.ps1"
+          Set-Content $test $code -Encoding UTF8
+          foreach ($lang in 'vi', 'en') {
+            $env:SHOT_LANG = $lang
+            $p = Start-Process powershell -ArgumentList "-NoProfile -STA -ExecutionPolicy Bypass -File `"$test`"" -PassThru -RedirectStandardError "$env:SHOT_DIR\$lang-errors.txt"
+            if (-not $p.WaitForExit(120000)) { $p.Kill(); Write-Host "Timeout: $lang" }
+            Get-Content "$env:SHOT_DIR\$lang-errors.txt"
+          }
+          $n = @(Get-ChildItem $env:SHOT_DIR -Filter *.png).Count
+          if ($n -ne 4) { throw "Expected 4 screenshots, got $n" }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots
