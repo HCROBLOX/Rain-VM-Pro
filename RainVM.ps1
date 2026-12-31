@@ -1,4 +1,4 @@
-﻿Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms
+Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms
 $ErrorActionPreference = 'Stop'
 $goc0 = Join-Path $env:APPDATA 'RainVM'
 New-Item -ItemType Directory -Force $goc0 | Out-Null
@@ -20,13 +20,21 @@ function Bao($s) { [void][Windows.MessageBox]::Show($s, 'Rain VM') }
   <Style TargetType="TextBlock"><Setter Property="Margin" Value="0,8,0,3"/></Style>
   <Style TargetType="RadioButton"><Setter Property="Foreground" Value="{DynamicResource Chu}"/><Setter Property="Margin" Value="0,0,16,0"/></Style>
   <Style TargetType="TextBox"><Setter Property="Padding" Value="5,3"/><Setter Property="Background" Value="#EAF2FF"/><Setter Property="Foreground" Value="#0B1F4D"/></Style>
-  <Style TargetType="Button"><Setter Property="Background" Value="#2563EB"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="12,6"/><Setter Property="Margin" Value="0,0,6,6"/></Style>
+  <Style TargetType="Button"><Setter Property="Background" Value="#2563EB"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="12,6"/><Setter Property="Margin" Value="0,0,6,6"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="b" CornerRadius="8" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.85"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter></Style>
  </Window.Resources>
  <DockPanel Margin="18">
-  <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0"><ProgressBar x:Name="chay" Height="6" Foreground="#60A5FA"/><TextBlock x:Name="tt" TextWrapping="Wrap"/></StackPanel>
+  <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0"><ProgressBar x:Name="chay" Visibility="Hidden" Height="6" Foreground="#60A5FA"/><TextBlock x:Name="tt" TextWrapping="Wrap"/></StackPanel>
   <Grid x:Name="than">
    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
-   <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,8,0">
+   <DockPanel><StackPanel DockPanel.Dock="Bottom">
+    <CheckBox x:Name="tudong" Margin="0,12,0,0" Foreground="{DynamicResource Chu}"/>
+    <StackPanel x:Name="khung" Visibility="Collapsed"><TextBlock x:Name="t_user"/><TextBox x:Name="user" Text="rain"/><TextBlock x:Name="t_mk"/><PasswordBox x:Name="mk"/></StackPanel>
+    <Button x:Name="tao" Margin="0,10,0,0" Padding="12,10" FontWeight="Bold"/>
+   </StackPanel><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="0,0,8,0">
     <DockPanel><Button x:Name="nen" DockPanel.Dock="Right" Content="&#x25D1;" VerticalAlignment="Center"/><Border Background="#2563EB" CornerRadius="10" Width="40" Height="40" HorizontalAlignment="Left" DockPanel.Dock="Left"><TextBlock Text="R" Foreground="White" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,4,0,0"/></Border><TextBlock Text="Rain VM" FontSize="26" FontWeight="Bold" Foreground="#3B82F6" Margin="10,2,0,0"/></DockPanel>
     <TextBlock x:Name="t_mau"/><ComboBox x:Name="mau"/>
     <TextBlock x:Name="t_ten"/><TextBox x:Name="ten"/>
@@ -36,26 +44,25 @@ function Bao($s) { [void][Windows.MessageBox]::Show($s, 'Rain VM') }
     <TextBlock x:Name="t_sha"/><DockPanel><Button x:Name="bSha" DockPanel.Dock="Right" Margin="6,0,0,0"/><TextBox x:Name="sha"/></DockPanel>
     <WrapPanel Margin="0,6,0,0"><Button x:Name="isoWin" Content="ISO Windows 11"/><Button x:Name="isoUbu" Content="ISO Ubuntu"/><Button x:Name="isoMint" Content="ISO Mint"/></WrapPanel>
     <TextBlock x:Name="t_dir"/><DockPanel><Button x:Name="bDir" Content="..." DockPanel.Dock="Right" Margin="6,0,0,0"/><TextBox x:Name="dir"/></DockPanel>
-    <TextBlock Text="CPU"/><TextBox x:Name="cpu" Text="2"/>
-    <TextBlock Text="RAM (GB)"/><TextBox x:Name="ram" Text="4"/>
-    <TextBlock x:Name="t_dl"/><TextBox x:Name="dl" Text="64"/>
-    <CheckBox x:Name="tudong" Margin="0,12,0,0" Foreground="{DynamicResource Chu}"/>
-    <StackPanel x:Name="khung" Visibility="Collapsed"><TextBlock x:Name="t_user"/><TextBox x:Name="user" Text="rain"/><TextBlock x:Name="t_mk"/><PasswordBox x:Name="mk"/></StackPanel>
-    <Button x:Name="tao" Margin="0,14,0,0" FontWeight="Bold"/>
-   </StackPanel></ScrollViewer>
+    <UniformGrid Columns="3">
+     <StackPanel Margin="0,0,6,0"><TextBlock Text="CPU"/><TextBox x:Name="cpu" Text="2"/></StackPanel>
+     <StackPanel Margin="0,0,6,0"><TextBlock Text="RAM (GB)"/><TextBox x:Name="ram" Text="4"/></StackPanel>
+     <StackPanel><TextBlock x:Name="t_dl"/><TextBox x:Name="dl" Text="64"/></StackPanel>
+    </UniformGrid>
+   </StackPanel></ScrollViewer></DockPanel>
    <DockPanel Grid.Column="2">
     <TextBlock x:Name="t_ds" DockPanel.Dock="Top" FontSize="18"/>
     <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0"><Button x:Name="mo"/><Button x:Name="nhan"/><Button x:Name="snap"/><Button x:Name="lui"/><Button x:Name="xoa" Background="#B91C1C"/><Button x:Name="log"/></WrapPanel>
-    <ListBox x:Name="ds" Background="Transparent" Foreground="{DynamicResource Chu}" BorderBrush="#60A5FA" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+    <Grid><ListBox x:Name="ds" Background="Transparent" Foreground="{DynamicResource Chu}" BorderBrush="#60A5FA" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
      <ListBox.ItemTemplate><DataTemplate><Border Background="{DynamicResource The}" CornerRadius="10" Padding="10,4" Margin="2"><TextBlock Text="{Binding}" TextWrapping="Wrap"/></Border></DataTemplate></ListBox.ItemTemplate>
-    </ListBox>
+    </ListBox><TextBlock x:Name="trong" Opacity="0.65" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"/></Grid>
    </DockPanel>
   </Grid>
  </DockPanel>
 </Window>
 '@
 $w = [Windows.Markup.XamlReader]::Load((New-Object Xml.XmlNodeReader $x))
-foreach ($n in 'chay','tt','than','t_ten','ten','t_app','vmw','vbox','t_os','win','lin','and','bIso','iso','t_dir','bDir','dir','cpu','ram','t_dl','dl','tao','t_ds','mo','snap','lui','xoa','log','ds','nen','t_mau','mau','t_sha','bSha','sha','isoWin','isoUbu','isoMint','tudong','khung','t_user','user','t_mk','mk','nhan') { Set-Variable "c_$n" $w.FindName($n) }
+foreach ($n in 'chay','tt','than','t_ten','ten','t_app','vmw','vbox','t_os','win','lin','and','bIso','iso','t_dir','bDir','dir','cpu','ram','t_dl','dl','tao','t_ds','mo','snap','lui','xoa','log','ds','nen','t_mau','mau','t_sha','bSha','sha','isoWin','isoUbu','isoMint','tudong','khung','t_user','user','t_mk','mk','nhan','trong') { Set-Variable "c_$n" $w.FindName($n) }
 $c_t_ten.Text = L 'Tên máy ảo' 'VM name'
 $c_t_app.Text = L 'Phần mềm' 'VM app'
 $c_t_os.Text = L 'Hệ điều hành' 'Operating system'
@@ -103,6 +110,8 @@ function Tim($app) {
 function Luu { [IO.File]::WriteAllText($kho, (ConvertTo-Json -InputObject @($script:may))) }
 function Ve {
   $c_ds.Items.Clear()
+  $c_trong.Text = L "Chưa có máy ảo nào.`nĐiền thông tin bên trái rồi bấm Tạo máy ảo." "No VMs yet.`nFill in the form, then click Create VM."
+  if (@($script:may).Count) { $c_trong.Visibility = 'Collapsed' } else { $c_trong.Visibility = 'Visible' }
   $dangchay = ''
   $v = Join-Path "$env:ProgramFiles\Oracle\VirtualBox" 'VBoxManage.exe'
   if ($env:VBOX_MSI_INSTALL_PATH) { $v = Join-Path $env:VBOX_MSI_INSTALL_PATH 'VBoxManage.exe' }
@@ -247,88 +256,4 @@ function Snapshot($quayLai) {
 }
 function XoaMay {
   $m = Chon
-  if (-not (Hoi (L "Xóa vĩnh viễn '$($m.name)' và mọi dữ liệu trong:`n$($m.dir)" "Permanently delete '$($m.name)' and everything in:`n$($m.dir)"))) { return }
-  $vbf = Join-Path $m.dir "$($m.name).vbox"
-  if ($m.app -eq 'VMware') { if (DangKhoa $m) { throw (L 'Hãy tắt máy ảo trước.' 'Power off the VM first.') }; $that = Test-Path -LiteralPath (Vmx $m) }
-  else {
-    $that = Test-Path -LiteralPath $vbf
-    $vb = "$(Tim 'VirtualBox')\VBoxManage.exe"
-    if ((Chay $vb @('list','vms')) -match ('(?m)^"' + [regex]::Escape($m.name) + '"')) {
-      if (-not $that) { throw (L 'Máy trùng tên trong VirtualBox nằm ở thư mục khác, không xóa.' 'The VirtualBox VM with this name is elsewhere; not deleting.') }
-      Chay $vb @('unregistervm',$m.name,'--delete') | Out-Null
-    }
-  }
-  # Chi xoa thu muc khi dung la thu muc cua may ao nay
-  if ($that -and (Test-Path -LiteralPath $m.dir)) { Remove-Item -LiteralPath $m.dir -Recurse -Force }
-  $script:may = @($script:may | Where-Object { $_.dir -ne $m.dir })
-  Luu
-  Buoc (L 'Đã gỡ khỏi danh sách.' 'Removed.')
-}
-function NhanBan {
-  $m = Chon; $ten = KiemTen; $nha = Tim $m.app
-  $root = $c_dir.Text.Trim('" '); $d = Join-Path $root $ten
-  if (Test-Path -LiteralPath $d) { throw (L "Thư mục đã tồn tại: $d" "Folder already exists: $d") }
-  Buoc (L 'Đang nhân bản, có thể mất vài phút...' 'Cloning, this can take minutes...')
-  if ($m.app -eq 'VirtualBox') { Chay "$nha\VBoxManage.exe" @('clonevm',$m.name,'--name',$ten,'--basefolder',$root,'--register') | Out-Null }
-  else {
-    if (DangKhoa $m) { throw (L 'Hãy tắt máy ảo trước.' 'Power off the VM first.') }
-    New-Item -ItemType Directory -Force $d | Out-Null
-    Chay "$nha\vmrun.exe" @('-T','ws','clone',(Vmx $m),"$d\$ten.vmx",'full',"-cloneName=$ten") | Out-Null
-  }
-  $script:may += [pscustomobject]@{ name = $ten; app = $m.app; os = $m.os; dir = $d }
-  Luu
-  Buoc (L 'Đã nhân bản.' 'Cloned.')
-}
-function KiemSha {
-  $can = $c_sha.Text.Trim()
-  if ($can -notmatch '^[0-9a-fA-F]{64}$') { throw (L 'Dán mã SHA-256 (64 ký tự) từ trang tải chính thức.' 'Paste the 64-character SHA-256 from the official page.') }
-  Buoc (L 'Đang tính SHA-256...' 'Hashing...')
-  if ((Get-FileHash -LiteralPath $c_iso.Text.Trim('" ') -Algorithm SHA256).Hash -eq $can) { Bao (L 'File ISO khớp.' 'The ISO matches.') }
-  else { Bao (L 'KHÔNG khớp. Đừng dùng file này, hãy tải lại.' 'Does NOT match. Do not use this file; download it again.') }
-}
-$c_t_mau.Text = L 'Mẫu cấu hình' 'Preset'
-foreach ($t in (L 'Học lập trình' 'Coding'), (L 'Test phần mềm' 'Software testing'), (L 'Máy yếu' 'Low-end PC')) { [void]$c_mau.Items.Add($t) }
-$c_mau.Add_SelectionChanged({
-  $n = [Environment]::ProcessorCount; $g = [Math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB)
-  $cpu = 2; $ram = 4; $dl = 64
-  if ($c_mau.SelectedIndex -eq 0) { $cpu = [Math]::Max(2, [Math]::Min(4, [int]($n / 2))); $ram = [Math]::Max(4, [Math]::Min(8, [int]($g / 2))); $dl = 80 }
-  if ($c_mau.SelectedIndex -eq 2 -and -not $c_win.IsChecked) { $cpu = 1; $ram = 2; $dl = 32 }
-  $c_cpu.Text = "$cpu"; $c_ram.Text = "$ram"; $c_dl.Text = "$dl"
-})
-$c_tudong.Content = L 'Cài hệ điều hành tự động (VirtualBox)' 'Automatic OS install (VirtualBox)'
-$c_tudong.Add_Checked({ $c_khung.Visibility = 'Visible'; $c_vbox.IsChecked = $true })
-$c_tudong.Add_Unchecked({ $c_khung.Visibility = 'Collapsed' })
-$c_t_user.Text = L 'Tên đăng nhập' 'User name'
-$c_t_mk.Text = L 'Mật khẩu' 'Password'
-$c_t_sha.Text = L 'SHA-256 của ISO (không bắt buộc)' 'ISO SHA-256 (optional)'
-$c_bSha.Content = L 'Kiểm tra' 'Verify'
-$c_nhan.Content = L 'Nhân bản (dùng ô Tên)' 'Clone (uses Name box)'
-$c_isoWin.Add_Click({ Start-Process 'https://www.microsoft.com/software-download/windows11' })
-$c_isoUbu.Add_Click({ Start-Process 'https://ubuntu.com/download/desktop' })
-$c_isoMint.Add_Click({ Start-Process 'https://linuxmint.com/download.php' })
-$script:sang = $false
-$c_nen.Add_Click({
-  $script:sang = -not $script:sang
-  if ($script:sang) { $mau = '#EFF6FF', '#0B1F4D', '#DBEAFE' } else { $mau = '#0B1F4D', '#FFFFFF', '#12306E' }
-  $i = 0; foreach ($k in 'Nen','Chu','The') { $w.Resources[$k] = (New-Object Windows.Media.BrushConverter).ConvertFromString($mau[$i]); $i++ }
-})
-$c_nhan.Add_Click({ Lam { NhanBan } })
-$c_bSha.Add_Click({ Lam { KiemSha } })
-function Lam([scriptblock]$viec) {
-  $c_than.IsEnabled = $false; $c_chay.IsIndeterminate = $true; $c_tt.Text = ''
-  try { & $viec; Ve }
-  catch { Log "LOI: $_"; $c_tt.Text = L 'Có lỗi, xem log.' 'Failed, see the log.'; Bao "$_" }
-  finally { $c_than.IsEnabled = $true; $c_chay.IsIndeterminate = $false }
-}
-$c_tao.Add_Click({ Lam { TaoMay } })
-$c_mo.Add_Click({ Lam { MoMay } })
-$c_snap.Add_Click({ Lam { Snapshot $false } })
-$c_lui.Add_Click({ Lam { Snapshot $true } })
-$c_xoa.Add_Click({ Lam { XoaMay } })
-$c_log.Add_Click({ if (-not (Test-Path $nhatky)) { Log 'Rain VM' }; Start-Process notepad.exe "`"$nhatky`"" })
-$c_bIso.Add_Click({ $d = New-Object Windows.Forms.OpenFileDialog; $d.Filter = 'ISO|*.iso'; if ($d.ShowDialog() -eq 'OK') { $c_iso.Text = $d.FileName } })
-$c_bDir.Add_Click({ $d = New-Object Windows.Forms.FolderBrowserDialog; if ($d.ShowDialog() -eq 'OK') { $c_dir.Text = $d.SelectedPath } })
-# Khong cho dong cua so khi dang tao may
-$w.Add_Closing({ if (-not $c_than.IsEnabled) { $_.Cancel = $true } })
-Ve
-[void]$w.ShowDialog()
+  if (-not (Hoi (L "Xóa vĩnh viễn '$($m.name)' và mọi dữ liệu
