@@ -1,0 +1,27 @@
+name: Build RainVM
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check PowerShell syntax
+        shell: powershell
+        run: |
+          $err = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile("$PWD\RainVM.ps1", [ref]$null, [ref]$err)
+          if ($err) { $err | Format-List; exit 1 }
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+      - name: Build installer
+        run: '& "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /V3 installer.nsi'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: RainVM-Setup
+          path: RainVM-Setup.exe
+          if-no-files-found: error
